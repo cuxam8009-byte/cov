@@ -1,3 +1,4 @@
+
 name: Build web
 on: [push, workflow_dispatch]
 permissions: {contents: read, pages: write, id-token: write}
@@ -14,7 +15,7 @@ jobs:
           python3 patch.py
           mkdir -p inc/bits
           for h in algorithm array atomic chrono cmath cstdint cstdio cstdlib cstring deque functional iostream map memory mutex numeric random set sstream string thread unordered_map unordered_set utility vector cassert climits fstream iomanip bitset list queue tuple limits iterator type_traits condition_variable; do echo "#include <$h>"; done > inc/bits/stdc++.h
-          em++ -O3 -std=c++17 -msimd128 -fexceptions -I inc wasm.cpp -o site/sibidi.js \
+          em++ -O3 -std=c++17 -msimd128 -mavx2 -fexceptions -I inc wasm.cpp -o site/sibidi.js \
             --preload-file sibidi.nnue -sENVIRONMENT=worker -sALLOW_MEMORY_GROWTH \
             -sINITIAL_MEMORY=128MB -sSTACK_SIZE=8MB -sEXPORTED_RUNTIME_METHODS=ccall
           cp index.html worker.js site/
@@ -22,6 +23,12 @@ jobs:
           tar xzf stockfish-17.1.0.tgz
           cp package/src/stockfish-17.1-lite-single-*.js site/sf.js
           cp package/src/stockfish-17.1-lite-single-*.wasm site/sf.wasm
+      - name: Sounds
+        run: |
+          mkdir -p site/snd
+          for n in Move Capture Check Checkmate Victory Defeat Draw GenericNotify; do
+            curl -fsSL "https://raw.githubusercontent.com/lichess-org/lila/master/public/sound/sfx/$n.mp3" -o "site/snd/$n.mp3" || echo "::warning::thiếu âm $n"
+          done
       - uses: actions/upload-pages-artifact@v5
         with: {path: site}
   deploy:

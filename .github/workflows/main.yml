@@ -13,7 +13,9 @@ jobs:
           unzip -o sibidi.zip
           mkdir site
           python3 patch.py
-          em++ -O3 -std=c++17 -msimd128 -fexceptions wasm.cpp -o site/sibidi.js \
+          mkdir -p inc/bits
+          for h in algorithm array atomic chrono cmath cstdint cstdio cstdlib cstring deque functional iostream map memory mutex numeric random set sstream string thread unordered_map unordered_set utility vector cassert climits fstream iomanip bitset list queue tuple limits iterator type_traits condition_variable; do echo "#include <$h>"; done > inc/bits/stdc++.h
+          em++ -O3 -std=c++17 -msimd128 -fexceptions -I inc wasm.cpp -o site/sibidi.js \
             --preload-file sibidi.nnue -sENVIRONMENT=worker -sALLOW_MEMORY_GROWTH \
             -sINITIAL_MEMORY=128MB -sSTACK_SIZE=8MB -sEXPORTED_RUNTIME_METHODS=ccall
           cp index.html worker.js site/

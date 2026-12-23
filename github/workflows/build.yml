@@ -1,0 +1,27 @@
+name: Build web
+on: [push, workflow_dispatch]
+permissions: {contents: read, pages: write, id-token: write}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: {name: github-pages, url: "${{ steps.d.outputs.page_url }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mymindstorm/setup-emsdk@v14
+      - name: Build
+        run: |
+          unzip -o sibidi.zip
+          mkdir site
+          python3 patch.py
+          em++ -O3 -std=c++17 -msimd128 -fexceptions wasm.cpp -o site/sibidi.js \
+            --preload-file sibidi.nnue -sENVIRONMENT=worker -sALLOW_MEMORY_GROWTH \
+            -sINITIAL_MEMORY=128MB -sSTACK_SIZE=8MB -sEXPORTED_RUNTIME_METHODS=ccall
+          cp index.html worker.js site/
+          npm pack stockfish@17.1.0
+          tar xzf stockfish-17.1.0.tgz
+          cp package/src/stockfish-17.1-lite-single-*.js site/sf.js
+          cp package/src/stockfish-17.1-lite-single-*.wasm site/sf.wasm
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: site}
+      - id: d
+        uses: actions/deploy-pages@v4
